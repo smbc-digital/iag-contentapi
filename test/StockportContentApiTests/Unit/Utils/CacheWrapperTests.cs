@@ -96,6 +96,27 @@ public class CacheTests
         LogTesting.Assert(_logger, LogLevel.Information, "Cache hit for test-key");
     }
 
+    [Fact]
+    public async Task ShouldRestoreCarouselContentPropertiesFromCache()
+    {
+        _distributedCacheWrapper
+            .Setup(distributedCacheWrapper => distributedCacheWrapper.GetString(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("{\"Title\":\"Title\",\"Slug\":\"slug\",\"Teaser\":\"Teaser\",\"Image\":\"image.jpg\",\"SunriseDate\":\"2024-01-02T03:04:05\",\"SunsetDate\":\"2024-02-03T04:05:06\",\"Url\":\"/page\"}");
+
+        CarouselContent result = await _cacheWrapper.GetFromCacheOrDirectlyAsync(
+            "carousel-key",
+            () => Task.FromResult(new CarouselContent()),
+            60);
+
+        Assert.Equal("Title", result.Title);
+        Assert.Equal("slug", result.Slug);
+        Assert.Equal("Teaser", result.Teaser);
+        Assert.Equal("image.jpg", result.Image);
+        Assert.Equal(new DateTime(2024, 1, 2, 3, 4, 5), result.SunriseDate);
+        Assert.Equal(new DateTime(2024, 2, 3, 4, 5, 6), result.SunsetDate);
+        Assert.Equal("/page", result.Url);
+    }
+
     public async Task<string> TestFallbackMethodAsync() =>
         await Task.FromResult("Contentful Data");
 

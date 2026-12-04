@@ -22,6 +22,7 @@ public class CarouselContent
         Url = string.Empty;
     }
 
+    [JsonConstructor]
     public CarouselContent(string title, string slug, string teaser, string image, DateTime sunriseDate, DateTime sunsetDate, string url)
     {
         Title = title;
