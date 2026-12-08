@@ -27,7 +27,7 @@ public interface ICache
         Func<Task<T>> fallbackMethod,
         int minutes,
         string dataSource);
-    void RemoveItemFromCache(string cacheKey);
+    Task RemoveItemFromCache(string cacheKey);
 }
 
 [ExcludeFromCodeCoverage]
@@ -134,7 +134,7 @@ public class Cache(IDistributedCacheWrapper memoryCache,
         }
     }
 
-    public void RemoveItemFromCache(string cacheKey) =>
+    public Task RemoveItemFromCache(string cacheKey) =>
         _memoryCache.RemoveAsync(cacheKey);
 
     public void Set(string cacheKey, object cacheEntry, int minutes)

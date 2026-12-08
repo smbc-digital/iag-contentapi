@@ -3,6 +3,7 @@
 public interface IEventCategoryRepository
 {
     public Task<HttpResponse> GetEventCategories(string tagId);
+    Task RemoveCache();
 }
 
 public class EventCategoryRepository : IEventCategoryRepository
@@ -40,6 +41,9 @@ public class EventCategoryRepository : IEventCategoryRepository
 
         return HttpResponse.Successful(categories);
     }
+
+    public Task RemoveCache() =>
+        _cache.RemoveItemFromCache(_eventCategoriesCacheKey);
 
     private async Task<List<EventCategory>> GetCategoriesDirect(string tagId)
     {

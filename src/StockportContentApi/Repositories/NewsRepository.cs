@@ -9,6 +9,9 @@ public interface INewsRepository
     Task<List<News>> GetLatestNewsByTag(string tag, string tagId, int quantity = 1);
     Task<List<News>> GetLatestNewsByCategory(string category, string tagId, int quantity = 1);
     Task<HttpResponse> GetArchivedNews(string tag, string category, DateTime? startDate, DateTime? endDate, string tagId);
+    Task RemoveCache();
+    Task RemoveLatestNewsTagCache(string tag);
+    Task RemoveLatestNewsCategoryCache(string category);
 }
 
 public class NewsRepository : BaseRepository, INewsRepository
@@ -26,6 +29,18 @@ public class NewsRepository : BaseRepository, INewsRepository
 
     private string GetCacheKey(string key) =>
         $"{_businessId}-{key}";
+
+    public Task RemoveCache() =>
+        Task.WhenAll(
+            _cache.RemoveItemFromCache(GetCacheKey("news-mapped-all")),
+            _cache.RemoveItemFromCache(GetCacheKey("newsroom")),
+            _cache.RemoveItemFromCache(GetCacheKey("news-categories")));
+
+    public Task RemoveLatestNewsTagCache(string tag) =>
+        _cache.RemoveItemFromCache(GetCacheKey($"news-latest-tag-{tag}"));
+
+    public Task RemoveLatestNewsCategoryCache(string category) =>
+        _cache.RemoveItemFromCache(GetCacheKey($"news-latest-category-{category}"));
 
     public NewsRepository(ContentfulConfig config,
                         ITimeProvider timeProvider,

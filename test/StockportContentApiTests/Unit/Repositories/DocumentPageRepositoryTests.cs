@@ -34,7 +34,8 @@ public class DocumentPageRepositoryTests
         _repository = new(config,
                         contentfulClientManager.Object,
                         contentfulFactory,
-                        _cache.Object);
+                        _cache.Object,
+                        Options.Create(new RedisExpiryConfiguration { DocumentPage = 10 }));
     }
 
     [Fact]
@@ -54,7 +55,10 @@ public class DocumentPageRepositoryTests
         ContentfulDocumentPage contentfulDocumentPage = new ContentfulDocumentPageBuilder().Build();
 
         _cache
-            .Setup(cache => cache.GetFromCacheOrDirectlyAsync(It.Is<string>(slug => slug.Equals($"documentPage-slug")), It.IsAny<Func<Task<ContentfulDocumentPage>>>()))
+            .Setup(cache => cache.GetFromCacheOrDirectlyAsync(
+                It.Is<string>(slug => slug.Equals($"documentPage-slug")),
+                It.IsAny<Func<Task<ContentfulDocumentPage>>>(),
+                10))
             .ReturnsAsync(contentfulDocumentPage);
 
         // Act
@@ -62,6 +66,10 @@ public class DocumentPageRepositoryTests
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        _cache.Verify(cache => cache.GetFromCacheOrDirectlyAsync(
+            "documentPage-slug",
+            It.IsAny<Func<Task<ContentfulDocumentPage>>>(),
+            10), Times.Once);
     }
 
     [Fact]

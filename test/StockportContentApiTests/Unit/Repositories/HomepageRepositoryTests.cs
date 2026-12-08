@@ -22,7 +22,11 @@ public class HomepageRepositoryTests
             .Setup(client => client.GetClient(config))
             .Returns(_client.Object);
 
-        _repository = new HomepageRepository(config, contentfulClientManager.Object, _homepageFactory.Object, _cache.Object);
+        _repository = new HomepageRepository(config,
+            contentfulClientManager.Object,
+            _homepageFactory.Object,
+            _cache.Object,
+            Options.Create(new RedisExpiryConfiguration { Homepage = 10 }));
     }
 
     [Fact]

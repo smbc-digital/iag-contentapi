@@ -3,6 +3,7 @@
 public interface IContactUsAreaRepository
 {
     Task<HttpResponse> GetContactUsArea(string tagId);
+    Task RemoveCache();
 }
 
 public class ContactUsAreaRepository(ContentfulConfig config,
@@ -28,6 +29,9 @@ public class ContactUsAreaRepository(ContentfulConfig config,
 
         return HttpResponse.Successful(_contentfulFactory.FilterForCurrentDate(contactUsArea));
     }
+
+    public Task RemoveCache() =>
+        _cache.RemoveItemFromCache($"{config.BusinessId}-contact-us-area-mapped");
 
     private async Task<ContactUsArea> GetContactUsAreaFromSource()
     {

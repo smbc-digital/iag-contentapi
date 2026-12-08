@@ -21,7 +21,9 @@ public interface IEventRepository
     public Task<List<Event>> GetLinkedEvents<T>(string slug, string tagId);
     public Task<ContentfulEvent> GetContentfulEvent(string slug, string tagId);
     public Task<HttpResponse> GetUpcomingEvents(string tagId, int quantity = 3);
-
+    public Task RemoveContentfulEventCategoriesCache();
+    public Task RemoveAllEventsCache();
+    Task RemoveEventHomepageCache();
 }
 
 public class EventRepository : BaseRepository, IEventRepository
@@ -38,6 +40,7 @@ public class EventRepository : BaseRepository, IEventRepository
     private readonly string _allEventsCacheKey;
     private readonly string _eventCategoriesCacheKey;
     private readonly string _eventHomepageCacheKey;
+    
 
     public EventRepository(ContentfulConfig contentfulConfig,
                         CacheKeyConfig cacheKeyConfig,
@@ -65,7 +68,7 @@ public class EventRepository : BaseRepository, IEventRepository
     public async Task<HttpResponse> GetEventHomepage(string tagId, int quantity = 3)
     {
         ContentfulEventHomepage entry = await _cache.GetFromCacheOrDirectlyWithLockingAsync(
-            $"{_eventHomepageCacheKey}-{tagId}",
+            $"{_eventHomepageCacheKey}",
             () => GetContentfulEventHomepageDirect(tagId),
             _eventsTimeout);
 
@@ -73,6 +76,9 @@ public class EventRepository : BaseRepository, IEventRepository
             ? HttpResponse.Failure(HttpStatusCode.NotFound, "No event homepage found")
             : HttpResponse.Successful(await AddHomepageRowEvents(_contentfulEventHomepageFactory.ToModel(entry), tagId, quantity));
     }
+
+    public Task RemoveEventHomepageCache() =>
+        _cache.RemoveItemFromCache($"{_eventHomepageCacheKey}");
 
     private async Task<ContentfulEventHomepage> GetContentfulEventHomepageDirect(string tagId)
     {
@@ -114,8 +120,16 @@ public class EventRepository : BaseRepository, IEventRepository
         return homepage;
     }
 
+    public Task RemoveAllEventsCache() =>
+        _cache.RemoveItemFromCache(_allEventsCacheKey);
+
+
     public async Task<ContentfulCollection<ContentfulEventCategory>> GetContentfulEventCategories(string tagId) =>
         await _cache.GetFromCacheOrDirectlyWithLockingAsync(_eventCategoriesCacheKey, () => GetContentfulEventCategoriesDirect(tagId), _eventsTimeout);
+
+
+    public Task RemoveContentfulEventCategoriesCache() =>
+        _cache.RemoveItemFromCache(_eventCategoriesCacheKey);
 
     /// <summary>
     /// Get event categories from contentful event categories type

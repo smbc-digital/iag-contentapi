@@ -8,6 +8,8 @@ public interface IDirectoryRepository
     Task<HttpResponse> Get(string tagId);
     Task<HttpResponse> Get(string slug, string tagId);
     Task<HttpResponse> GetEntry(string slug, string tagId);
+    Task RemoveDirectoryCache(string slug);
+    Task RemoveAllDirectoryEntriesCache();
 }
 
 public class DirectoryRepository(ContentfulConfig config,
@@ -23,6 +25,12 @@ public class DirectoryRepository(ContentfulConfig config,
     private readonly ICache _cache = cache;
     private readonly RedisExpiryConfiguration _redisExpiryConfiguration = redisExpiryConfiguration.Value;
     private readonly string _cacheKeyPrefix = $"{config.BusinessId.ToLowerInvariant()}-directory";
+
+    public Task RemoveDirectoryCache(string slug) =>
+        _cache.RemoveItemFromCache($"{_cacheKeyPrefix}-{slug}");
+
+    public Task RemoveAllDirectoryEntriesCache() =>
+        _cache.RemoveItemFromCache($"{_cacheKeyPrefix}-entries-all");
 
     // TODO Move this to config!!
     private int DepthLimit { get; } = 5;

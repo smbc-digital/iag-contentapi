@@ -3,6 +3,8 @@
 public interface IAtoZRepository
 {
     Task<HttpResponse> Get(string tagId, string letter = "");
+    Task RemoveCache(string contentType, string letter = null);
+    Task RemoveAllCache();
 }
 
 public class AtoZRepository(ContentfulConfig config,
@@ -20,6 +22,25 @@ public class AtoZRepository(ContentfulConfig config,
     private readonly int _atoZTimeout = GetCacheConfiguration(configuration);
     private readonly ILogger<AtoZRepository> _logger = logger;
     private readonly List<string> contentTypesToInclude = new() { "article", "topic", "landingPage" };
+    private static readonly char[] Letters = "abcdefghijklmnopqrstuvwxyz".ToCharArray();
+
+    public Task RemoveCache(string contentType, string letter = null)
+    {
+        string cacheKey = string.IsNullOrEmpty(letter)
+            ? $"{config.BusinessId}-atoz-{contentType}"
+            : $"{config.BusinessId}-atoz-{contentType}-{letter.ToLowerInvariant()}";
+
+        return _cache.RemoveItemFromCache(cacheKey);
+    }
+
+    public Task RemoveAllCache()
+    {
+        IEnumerable<string> cacheKeys = contentTypesToInclude
+            .SelectMany(contentType => new[] { $"{config.BusinessId}-atoz-{contentType}" }
+                .Concat(Letters.Select(letter => $"{config.BusinessId}-atoz-{contentType}-{letter}")));
+
+        return Task.WhenAll(cacheKeys.Select(_cache.RemoveItemFromCache));
+    }
 
     private static int GetCacheConfiguration(IConfiguration configuration)
     {

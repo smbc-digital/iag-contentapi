@@ -261,7 +261,8 @@ public static class ServiceCollectionExtensions
                 new DocumentPageRepository(serviceProvider.GetService<Func<string, ContentfulConfig>>()(businessId),
                     serviceProvider.GetService<IContentfulClientManager>(),
                     serviceProvider.GetService<IContentfulFactory<ContentfulDocumentPage, DocumentPage>>(),
-                    serviceProvider.GetService<ICache>()));
+                    serviceProvider.GetService<ICache>(),
+                    serviceProvider.GetService<IOptions<RedisExpiryConfiguration>>()));
 
         services.AddSingleton<IVideoRepository>(p =>
            new VideoRepository(p.GetService<TwentyThreeConfig>(), p.GetService<IHttpClient>()));
@@ -363,7 +364,8 @@ public static class ServiceCollectionExtensions
                 new HomepageRepository(p.GetService<Func<string, ContentfulConfig>>()(contentfulConfig),
                     p.GetService<IContentfulClientManager>(),
                     p.GetService<IHomepageContentfulFactory>(),
-                    p.GetService<ICache>()));
+                    p.GetService<ICache>(),
+                    p.GetService<IOptions<RedisExpiryConfiguration>>()));
 
         services.AddSingleton<Func<string, IStartPageRepository>>(p =>
             (contentfulConfig) =>

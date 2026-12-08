@@ -4,6 +4,7 @@ public interface IArticleRepository
 {
     Task<HttpResponse> Get(string tagId);
     Task<HttpResponse> GetArticle(string articleSlug, string tagId);
+    Task RemoveArticleCache(string articleSlug);
 }
 
 public class ArticleRepository(ContentfulConfig config,
@@ -52,6 +53,9 @@ public class ArticleRepository(ContentfulConfig config,
 
         return HttpResponse.Successful(article);
     }
+
+    public Task RemoveArticleCache(string articleSlug) =>
+        _cache.RemoveItemFromCache($"{config.BusinessId}-article-{articleSlug}");
 
     private async Task GetArticleRelatedEvents(Article article, string tagId)
     {

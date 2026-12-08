@@ -33,6 +33,23 @@ public class AtoZRepositoryTests
     }
 
     [Fact]
+    public async Task RemoveAllCache_ClearsAllContentTypeAndLetterKeys()
+    {
+        System.Collections.Concurrent.ConcurrentBag<string> removedKeys = new();
+        _cache
+            .Setup(cache => cache.RemoveItemFromCache(It.IsAny<string>()))
+            .Callback<string>(removedKeys.Add)
+            .Returns(Task.CompletedTask);
+
+        await _repository.RemoveAllCache();
+
+        Assert.Equal(81, removedKeys.Count);
+        Assert.Contains("test-atoz-article", removedKeys);
+        Assert.Contains("test-atoz-topic-v", removedKeys);
+        Assert.Contains("test-atoz-landingPage-z", removedKeys);
+    }
+
+    [Fact]
     public async Task Get_ShouldReturnListOfAtoZ_WhenLetterIsV()
     {
         // Arrange
