@@ -145,7 +145,7 @@ public class EventRepositoryTests
 
         // Assert
         _cacheWrapper.Verify(cache => cache.GetFromCacheOrDirectlyWithLockingAsync(
-            "testEventsCacheKey-homepage-tagId",
+            "testEventsCacheKey-homepage",
             It.IsAny<Func<Task<ContentfulEventHomepage>>>(),
             60), Times.Once);
     }
@@ -156,7 +156,7 @@ public class EventRepositoryTests
         // Arrange
         _cacheWrapper
             .Setup(cache => cache.GetFromCacheOrDirectlyWithLockingAsync(
-                "testEventsCacheKey-homepage-tagId",
+                "testEventsCacheKey-homepage",
                 It.IsAny<Func<Task<ContentfulEventHomepage>>>(),
                 60))
             .ReturnsAsync(new ContentfulEventHomepage());
